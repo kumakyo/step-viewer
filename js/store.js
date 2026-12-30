@@ -28,6 +28,7 @@ const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 export const license = {
   pro: false,
   storeAvailable: false, // Store 版として動いていて購入できる
+  listed: true, // Store に Pro が出ている。「出ていない」と Store が答えたときだけ false にする
   price: "", // 表示用の価格 (例: $7.99)
   reason: "", // Store につながらなかった理由。問い合わせへの対応用に画面へ出す
   diag: {}, // Store から返ってきた内容の記録 (原因調べ用)
@@ -58,9 +59,17 @@ export const license = {
     this.storeAvailable = true;
     this.pro = read(KEY_PRO) === "1"; // Store に問い合わせできないとき (オフラインなど) は前回の結果を使う
     await this.refresh();
+    await this.loadDetails();
+  },
+
+  // Pro の価格を Store から取る。Store に Pro がまだ出ていなければ listed が false になる
+  // (アプリ本体が先に公開され、アドオンが審査待ちの間)。あとでもう一度呼んでよい
+  async loadDetails() {
+    if (!this._service) return;
     try {
       const [item] = await this._service.getDetails([PRO_SKU]);
       this.diag.details = item ? `${item.itemId} ${item.price.value} ${item.price.currency}` : "none";
+      this.listed = !!item;
       if (item) {
         this.price = new Intl.NumberFormat(navigator.language, {
           style: "currency",
@@ -68,7 +77,7 @@ export const license = {
         }).format(item.price.value);
       }
     } catch (e) {
-      this.diag.details = `${e.name}: ${e.message}`; // 価格を出せないだけ
+      this.diag.details = `${e.name}: ${e.message}`; // 価格を出せないだけ。購入のボタンは出したままにする
     }
   },
 

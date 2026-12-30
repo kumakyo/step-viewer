@@ -643,15 +643,17 @@ const installed = ["standalone", "window-controls-overlay", "minimal-ui"].some((
 
 function renderUpgrade() {
   const left = license.freeLeft();
-  $("btn-buy").hidden = !license.storeAvailable;
+  $("btn-buy").hidden = !license.storeAvailable || !license.listed;
   $("btn-buy").disabled = false;
   $("btn-buy").textContent = license.price ? `Buy Pro — ${license.price}` : "Buy Pro";
   $("link-store").hidden = license.storeAvailable || installed || !STORE_URL;
   if (STORE_URL) $("link-store").href = STORE_URL;
   $("upgrade-status").textContent = license.storeAvailable
-    ? left
-      ? `You have ${plural(left, "free export")} left.`
-      : ""
+    ? !license.listed
+      ? "Pro isn't on sale yet. Please check back in a few days."
+      : left
+        ? `You have ${plural(left, "free export")} left.`
+        : ""
     : installed
       ? `Couldn't connect to the Microsoft Store. Close the app, open it again and try once more. (${license.reason})`
       : "Pro is available in the Microsoft Store version of this app.";
@@ -673,6 +675,10 @@ async function showUpgrade(reason = "") {
     } else {
       renderUpgrade();
     }
+  } else if (license.storeAvailable && !license.listed) {
+    // 前に確かめたときは Store に Pro が出ていなかった。その後に出ているかもしれないので確かめ直す
+    await license.loadDetails();
+    renderUpgrade();
   }
 }
 
