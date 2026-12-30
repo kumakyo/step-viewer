@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Part Peek - STEP &amp; IGES File Viewer &amp; STL Converter</title>
+    <meta
+      name="description"
+      content="Open and inspect 3D CAD files (STEP, STP, IGES, IGS, BREP) and convert them to STL, 3MF, OBJ, GLB or PLY. Files stay on your computer."
+    />
+    <meta name="theme-color" content="#1e3a5f" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three/three.module.js" } }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="toolbar">
+        <div class="brand">
+          <img src="icons/icon-192.png" alt="" width="26" height="26" />
+          <span>Part Peek</span>
+        </div>
+        <button id="btn-open" class="btn primary" title="Open files (Ctrl+O)">Open…</button>
+        <button id="btn-folder" class="btn" title="List every CAD file in a folder">Open folder…</button>
+        <span class="sep"></span>
+        <div class="menu-wrap">
+          <button id="btn-save" class="btn needs-model" data-menu="menu-save" disabled title="Convert to a mesh format (Ctrl+S)">
+            Export <span class="caret">▾</span>
+          </button>
+          <div id="menu-save" class="menu" hidden></div>
+        </div>
+        <div class="menu-wrap">
+          <button id="btn-image" class="btn needs-model" data-menu="menu-image" disabled>
+            Save image <span class="caret">▾</span>
+          </button>
+          <div id="menu-image" class="menu" hidden>
+            <button data-image="png"><b>PNG</b><span>Picture of the current view</span></button>
+            <button data-image="png-clear"><b>PNG</b><span>Transparent background</span></button>
+          </div>
+        </div>
+        <button id="btn-batch" class="btn" hidden title="Convert every file in the list">Convert all…</button>
+        <span class="grow"></span>
+        <button id="btn-upgrade" class="btn accent" hidden>Upgrade to Pro</button>
+        <span id="pro-badge" class="badge" hidden>Pro</span>
+        <button id="btn-about" class="btn round" aria-label="About" title="About">?</button>
+      </header>
+
+      <main class="workspace">
+        <aside id="side" class="side" hidden>
+          <div id="files" class="files" hidden>
+            <div class="panel-title"><span id="files-count"></span></div>
+            <ul id="file-list"></ul>
+          </div>
+          <div class="panel-title parts-title">
+            <span id="parts-count">Parts</span>
+            <button id="btn-show-all" class="link" hidden title="Show every part (A)">Show all</button>
+          </div>
+          <ul id="tree" class="tree"></ul>
+        </aside>
+
+        <section class="stage">
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="canvas"></canvas>
+            <div id="measure-label" class="measure-label" hidden></div>
+
+            <div id="empty" class="empty">
+              <div class="empty-card">
+                <img src="icons/icon-192.png" alt="" width="72" height="72" />
+                <h1>Open a 3D CAD file</h1>
+                <p>Drop files here, or choose them from your computer.</p>
+                <div class="empty-actions">
+                  <button id="btn-open-2" class="btn primary big">Open files…</button>
+                  <button id="btn-sample" class="btn big">Try a sample</button>
+                </div>
+                <p class="formats">STEP · STP · IGES · IGS · BREP</p>
+                <p class="private">Your files are opened on this computer only. Nothing is uploaded.</p>
+              </div>
+            </div>
+
+            <div id="drop-hint" class="drop-hint" hidden><div>Drop to open</div></div>
+            <div id="busy" class="busy" hidden><div class="spinner"></div><span id="busy-text"></span></div>
+          </div>
+
+          <footer id="viewbar" class="viewbar" hidden>
+            <div class="vgroup">
+              <button id="btn-fit" class="vbtn wide" title="Fit to window (F)">Fit</button>
+              <select id="view-select" title="Look from a standard direction (1–7)" aria-label="View direction">
+                <option value="" selected disabled hidden>View</option>
+                <option value="iso">Isometric</option>
+                <option value="front">Front</option>
+                <option value="back">Back</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+              </select>
+            </div>
+            <div class="vgroup">
+              <select id="display-select" title="How the model is drawn" aria-label="Display style">
+                <option value="shaded-edges" selected>Shaded with edges</option>
+                <option value="shaded">Shaded</option>
+                <option value="hidden-line">Hidden line</option>
+                <option value="wireframe">Wireframe</option>
+                <option value="xray">X-ray</option>
+              </select>
+              <label class="vcheck" title="Parallel projection, without perspective"><input type="checkbox" id="opt-ortho" /> Parallel</label>
+            </div>
+            <div class="vgroup">
+              <label class="vcheck" title="Cut the model open with a plane"><input type="checkbox" id="opt-section" /> Section</label>
+              <span id="section-controls" class="vgroup inner" hidden>
+                <select id="section-axis" aria-label="Section axis">
+                  <option value="x">X</option>
+                  <option value="y">Y</option>
+                  <option value="z">Z</option>
+                </select>
+                <input type="range" id="section-pos" min="0" max="1000" value="500" aria-label="Section position" />
+                <button id="btn-section-flip" class="vbtn wide" title="Show the other side">Flip</button>
+              </span>
+            </div>
+            <div class="vgroup">
+              <label class="vcheck" title="Measure the distance between two points (M)"><input type="checkbox" id="opt-measure" /> Measure</label>
+              <span id="measure-status" class="measure-status" hidden></span>
+            </div>
+            <span class="grow"></span>
+            <label class="vcolor" title="Background color">Background <input type="color" id="opt-background" value="#f4f6f8" /></label>
+          </footer>
+        </section>
+
+        <aside id="info" class="info" hidden></aside>
+      </main>
+    </div>
+
+    <dialog id="dlg-upgrade" class="dialog">
+      <form method="dialog">
+        <h2>Unlock Pro</h2>
+        <p id="upgrade-reason" class="reason" hidden></p>
+        <ul class="benefits">
+          <li><b>Convert</b> STEP, IGES and BREP to STL, 3MF, OBJ, GLB and PLY</li>
+          <li><b>Convert a whole folder</b> in one go</li>
+          <li><b>Save pictures</b> of the model, with or without background</li>
+        </ul>
+        <p class="once">One-time purchase. No subscription.</p>
+        <p id="upgrade-status" class="status"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="btn">Not now</button>
+          <button id="btn-buy" type="button" class="btn accent">Buy Pro</button>
+          <a id="link-store" class="btn accent" target="_blank" rel="noopener" hidden>Get it in the Microsoft Store</a>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-batch" class="dialog">
+      <form method="dialog">
+        <h2>Convert all files</h2>
+        <p id="batch-summary"></p>
+        <label class="field">Convert to <select id="batch-format"></select></label>
+        <p class="hint">Converted files are saved to a folder you choose. Existing files are never overwritten.</p>
+        <p id="batch-progress" class="status"></p>
+        <ul id="batch-failed" class="failed"></ul>
+        <div class="dialog-actions">
+          <button id="btn-batch-close" value="cancel" class="btn">Close</button>
+          <button id="btn-batch-run" type="button" class="btn primary">Choose folder and convert</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-about" class="dialog">
+      <form method="dialog">
+        <h2 id="about-title"></h2>
+        <p>Opens and inspects 3D CAD files, and converts them to mesh formats for 3D printing and other apps.</p>
+        <p>Your files are opened on this computer only. Nothing is uploaded, and the app works offline.</p>
+        <h3>Formats it can open</h3>
+        <p class="format-list">STEP (.step, .stp, .stpz) · IGES (.iges, .igs) · BREP (.brep, .brp)</p>
+        <h3>Formats it can export</h3>
+        <p class="format-list">STL · 3MF · OBJ · GLB · PLY · PNG</p>
+        <h3>Mouse</h3>
+        <p class="format-list">Drag: rotate · Right-drag: move · Wheel: zoom · Click: select a part · Double-click a part in the list: zoom to it</p>
+        <p class="format-list">CAD files are read with occt-import-js and Open CASCADE Technology, free software under the GNU LGPL 2.1.</p>
+        <p class="links"><a href="privacy.html" target="_blank">Privacy</a> · <a href="licenses.html" target="_blank">Open-source licenses</a></p>
+        <div class="dialog-actions"><button value="cancel" class="btn primary">Close</button></div>
+      </form>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <input type="file" id="file-input" multiple hidden accept=".step,.stp,.stpz,.p21,.iges,.igs,.brep,.brp" />
+  </body>
+</html>

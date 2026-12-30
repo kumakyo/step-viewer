@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open-source licenses — Part Peek</title>
+    <style>
+      body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1b2430; }
+      h1 { font-size: 26px; }
+      h2 { font-size: 18px; margin-top: 32px; }
+      pre { background: #f2f4f7; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-size: 13px; }
+      a { color: #1d4f91; }
+      code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Open-source licenses</h1>
+    <p>Part Peek includes the following open-source software. Each library is shipped unmodified, as separate files, exactly as published by its authors.</p>
+
+    <h2>occt-import-js 0.0.23</h2>
+    <p>
+      <b>This app uses occt-import-js to read STEP, IGES and BREP files.</b> occt-import-js is free software, copyright © Viktor Kovacs, licensed under the
+      <a href="vendor/occt/license.occt-import-js.txt">GNU Lesser General Public License, version 2.1</a>.
+    </p>
+    <p>
+      Source code: <a href="https://github.com/kovacsv/occt-import-js/tree/0.0.23">github.com/kovacsv/occt-import-js (tag 0.0.23)</a>
+    </p>
+
+    <h2>Open CASCADE Technology</h2>
+    <p>
+      <b>occt-import-js contains Open CASCADE Technology (OCCT) 7.6.1, the geometry kernel that does the actual reading.</b> OCCT is free software, copyright © OPEN CASCADE SAS,
+      licensed under the <a href="vendor/occt/license.occt.txt">GNU Lesser General Public License, version 2.1</a>, with the
+      <a href="vendor/occt/license.occt-exception.txt">Open CASCADE exception</a>.
+    </p>
+    <p>
+      Source code:
+      <a href="https://github.com/Open-Cascade-SAS/OCCT/tree/d2abb6d844231cb8f29be6894440874a4700e4a5">github.com/Open-Cascade-SAS/OCCT (revision d2abb6d8, the one occt-import-js 0.0.23 is built from)</a> ·
+      <a href="https://dev.opencascade.org/">dev.opencascade.org</a>
+    </p>
+
+    <h2>Your rights under the LGPL</h2>
+    <p>
+      The library lives in two files that the app loads when it starts: <code>vendor/occt/occt-import-js.js</code> and <code>vendor/occt/occt-import-js.wasm</code>. They are not merged into the rest of the
+      app. You may study and modify the library, build your own version from the source code above, and use it with this app by replacing those two files. The rest of the app is plain,
+      readable JavaScript that is published together with the library files at
+      <a href="https://github.com/kumakyo/step-viewer">github.com/kumakyo/step-viewer</a>, so a copy of the app can be run with a modified library.
+    </p>
+    <p>
+      A copy of the complete source code of both libraries, for the exact versions shipped here, is kept next to the app at
+      <a href="https://github.com/kumakyo/step-viewer/releases/tag/third-party-sources">github.com/kumakyo/step-viewer/releases/tag/third-party-sources</a>.
+    </p>
+    <p>The library comes with no warranty; see the license texts linked above for details.</p>
+
+    <h2>three.js 0.188.0</h2>
+    <p>Draws the 3D view. Source: <a href="https://github.com/mrdoob/three.js">github.com/mrdoob/three.js</a></p>
+    <pre>The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+
+    <h2>Emscripten runtime</h2>
+    <p>
+      Included as part of occt-import-js. Licensed under the MIT license and the University of Illinois/NCSA Open Source License. Source:
+      <a href="https://github.com/emscripten-core/emscripten">github.com/emscripten-core/emscripten</a>
+    </p>
+  </body>
+</html>
